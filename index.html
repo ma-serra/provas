@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo Visual em PDF</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Catálogo Visual</h1>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>1) Imagens</h2>
+      <div class="uploader">
+        <label class="btn primary" for="fileInput">Selecionar imagens</label>
+        <input id="fileInput" type="file" multiple accept="image/jpeg,image/png" />
+        <div id="dropZone" class="drop-zone" aria-label="Solte as imagens aqui">
+          Toque ou arraste as imagens aqui
+        </div>
+        <div class="uploader-actions">
+          <button id="sortNameBtn" class="btn">Ordenar por nome</button>
+          <button id="sortDateBtn" class="btn">Ordenar por data</button>
+          <button id="clearBtn" class="btn danger">Limpar</button>
+        </div>
+        <div id="thumbGrid" class="thumb-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2) Layout e Configurações</h2>
+      <div class="options-grid">
+        <div class="field">
+          <label for="titleInput">Título do catálogo</label>
+          <input id="titleInput" type="text" placeholder="Ex.: Coleção Verão 2025" />
+        </div>
+
+        <div class="field">
+          <label for="layoutSelect">Layout por página</label>
+          <select id="layoutSelect">
+            <option value="1_center">1 por página (centralizada)</option>
+            <option value="2_row">2 por página (lado a lado)</option>
+            <option value="3_row">3 por página (em linha)</option>
+            <option value="3_col">3 por página (em coluna)</option>
+            <option value="4_grid">4 por página (2x2)</option>
+            <option value="5_col">5 por página (em coluna)</option>
+            <option value="6_grid">6 por página (2x3)</option>
+            <option value="4x3">12 por página (4x3)</option>
+            <option value="3x4">12 por página (3x4)</option>
+            <option value="4x4">16 por página (4x4)</option>
+            <option value="4x5">20 por página (4x5)</option>
+            <option value="4x6">24 por página (4x6)</option>
+            <option value="hero">Destaque (imagem principal + menores)</option>
+            <option value="mosaic">Mosaico (estilo Pinterest)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="captionModeSelect">Legenda</label>
+          <select id="captionModeSelect">
+            <option value="below">Abaixo da imagem</option>
+            <option value="side">Lateral direita</option>
+            <option value="overlay">Sobreposta (faixa)</option>
+            <option value="none">Sem legenda</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pageSizeSelect">Tamanho da página</label>
+          <select id="pageSizeSelect">
+            <option value="a4">A4</option>
+            <option value="letter">Carta</option>
+            <option value="legal">Ofício (Legal)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="orientationSelect">Orientação</label>
+          <select id="orientationSelect">
+            <option value="portrait">Retrato</option>
+            <option value="landscape">Paisagem</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="marginInput">Margem (mm)</label>
+          <input id="marginInput" type="number" min="0" max="50" step="1" value="15" />
+        </div>
+
+        <div class="field row">
+          <label class="checkbox">
+            <input id="removeBgChk" type="checkbox" />
+            Remover fundo automaticamente
+          </label>
+          <label class="checkbox">
+            <input id="enhanceChk" type="checkbox" />
+            Otimizar contraste e nitidez
+          </label>
+        </div>
+
+        <div class="field row">
+          <label class="checkbox">
+            <input id="autoLayoutChk" type="checkbox" />
+            Sugerir layout automaticamente (IA)
+          </label>
+        </div>
+
+        <div class="field">
+          <label>Remoção de fundo via API (opcional)</label>
+          <div class="field">
+            <label class="checkbox">
+              <input id="useRemoveBgApiChk" type="checkbox" />
+              Usar Remove.bg API
+            </label>
+            <input id="removeBgApiKey" type="password" placeholder="Insira sua API key do Remove.bg" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Pré-visualização do layout</label>
+          <canvas id="layoutPreview" width="600" height="400" class="layout-preview" aria-label="Prévia do layout"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3) Gerar PDF</h2>
+      <div class="actions">
+        <button id="generateBtn" class="btn primary">Gerar PDF</button>
+        <a id="downloadLink" class="btn" href="#" download="catalogo.pdf" style="display:none;">Baixar PDF</a>
+      </div>
+      <div id="previewWrap" class="preview-wrap">
+        <iframe id="pdfPreview" title="Prévia do PDF" aria-label="Prévia do PDF"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Feito para montar catálogos de forma simples e rápida.</span>
+  </footer>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "sortablejs": "https://esm.sh/sortablejs@1.15.2",
+      "jspdf": "https://esm.sh/jspdf@2.5.1",
+      "tesseract.js": "https://esm.sh/tesseract.js@4.0.2"
+    }
+  }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
